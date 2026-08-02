@@ -1,8 +1,8 @@
 # swapi-ia — the model looks it up, it doesn't remember
 
 **A language model running inside your browser tab that answers Star Wars
-questions without making things up — because it stopped trying to remember and
-started querying.**
+questions from real data instead of from memory — the code looks the facts up,
+the model only writes the sentence around them.**
 
 🇧🇷 [Leia em português](./README.pt-BR.md)
 
@@ -19,8 +19,23 @@ started querying.**
 > and it refuses, out loud, everything else. The interface and the answers are in
 > Brazilian Portuguese; this document is the English entry point.
 
-<!-- MEDIA:START -->
-<!-- MEDIA:END -->
+![Opening screen of swapi-ia: the side panel listing what can be asked and what the dataset does not know, and the card explaining that the code queries SWAPI while the model only writes the sentence, with a model selector and a single Start button](./docs/images/swapi-ia-overview.png)
+
+The opening screen states the contract before downloading anything: what the app
+does with the data, how much it is about to fetch, and — in the side panel — the
+exact list of questions it refuses. The panel is not decoration; it is the
+router's contract, written out.
+
+### Then the chat, with the model on your GPU
+
+![Animation of a question about Han Solo being typed and the model streaming its answer word by word inside the browser](./docs/images/demo.gif)
+
+Unedited output from Qwen2.5-0.5B running locally, picking up after the weights
+finished downloading. Look at what it gets right and what it does not: the film
+comes from the record, and *"protagonista principal"* and *"soldado de guerra"* do
+not — that is a 0.5B padding a sentence. Which is the whole reason the exact
+values are rendered by the code and never recited by the model: ask for the
+`ficha` and every number on screen comes straight from the JSON.
 
 ## The inversion, in one paragraph
 
@@ -381,6 +396,11 @@ every run for the six SWAPI requests.
   chosen. The progress bar reports actual bytes.
 - **The router is pattern-based.** A question outside the expected vocabulary falls
   into "I did not find that record" even when the data exists.
+- **The connecting sentence is still written by a 0.5B.** The values are safe
+  because the code renders them; the prose around them can still add filler, as
+  the animation above shows. The guarantee is about the facts, not about literary
+  restraint — and asking for the `ficha` is what puts the verified values on
+  screen next to the sentence.
 - **No images.** SWAPI is plain text. External sources that offered a portrait by
   id are fragile — `starwars-visualguide` answers 403 today, and `akabab` has ids
   that **do not match** SWAPI's (only 16 of 87 line up).

@@ -1,7 +1,7 @@
 # swapi-ia — o modelo consulta, não lembra
 
-**Um LLM rodando dentro da sua aba que responde sobre Star Wars sem inventar —
-porque parou de tentar lembrar e passou a consultar.**
+**Um LLM rodando dentro da sua aba que responde sobre Star Wars com dado real em
+vez de memória — o código consulta o fato, o modelo só escreve a frase em volta.**
 
 🇺🇸 [Read this in English](./README.md)
 
@@ -17,8 +17,22 @@ porque parou de tentar lembrar e passou a consultar.**
 > responde o que a SWAPI guarda de fato — atributos e vínculos diretos entre
 > registros — e recusa, em voz alta, todo o resto.
 
-<!-- MEDIA:START -->
-<!-- MEDIA:END -->
+![Tela de abertura do swapi-ia: o painel lateral com o que se pode perguntar e o que a base não sabe, e o card explicando que o código consulta a SWAPI enquanto o modelo só escreve a frase, com seletor de modelo e um único botão Iniciar](./docs/images/swapi-ia-overview.png)
+
+A abertura declara o contrato antes de baixar qualquer coisa: o que o app faz com
+o dado, quanto ele vai buscar e — no painel lateral — a lista exata de perguntas
+que ele recusa. O painel não é enfeite: é o contrato do roteador, escrito.
+
+### Depois a conversa, com o modelo na sua GPU
+
+![Animação de uma pergunta sobre o Han Solo sendo digitada e o modelo transmitindo a resposta palavra por palavra dentro do navegador](./docs/images/demo.gif)
+
+Saída real do Qwen2.5-0.5B rodando local, sem edição, começando depois que os
+pesos terminaram de baixar. Olhe o que ele acerta e o que não: o filme vem do
+registro, e *"protagonista principal"* e *"soldado de guerra"* não vêm — é um 0.5B
+enfeitando frase. E é exatamente por isso que os valores exatos são renderizados
+pelo código e nunca recitados pelo modelo: peça a `ficha` e cada número na tela
+sai direto do JSON.
 
 ## A inversão, em um parágrafo
 
@@ -366,6 +380,11 @@ requisições da SWAPI.
   modelo escolhido. A barra reporta bytes de verdade.
 - **O roteador é de padrões.** Pergunta fora do vocabulário previsto cai em
   "não achei esse registro" mesmo quando o dado existe.
+- **A frase de ligação continua sendo escrita por um 0.5B.** Os valores estão
+  seguros porque o código os renderiza; a prosa em volta ainda pode enfeitar, como
+  a animação acima mostra. A garantia é sobre o fato, não sobre contenção
+  literária — e pedir a `ficha` é o que põe os valores conferidos na tela ao lado
+  da frase.
 - **Sem imagem.** A SWAPI é texto puro. Fontes externas que ofereciam retrato por
   id são frágeis — o `starwars-visualguide` responde 403 hoje, e o `akabab` tem
   ids que **não batem** com os da SWAPI (só 16 de 87 coincidem).
