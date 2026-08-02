@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "revision": 5,
+  "updatedAt": "2026-08-02T16:51:06-03:00",
+  "status": "active",
+  "lastCompleted": "README reescrito por completo documentando as tres camadas: dados (CORS liberado, sem busca, sem paginacao, sem imagem, os dois indices, grafo bidirecional, normalizacao que colapsa duplicatas, ausencia com dois significados), roteador (ordem das checagens, 8 padroes de recusa, stoplist de tokens ambiguos, poda por campo com antes/depois de 332 para 128 caracteres) e integracao com o modelo (por que nao function calling, prompt, temperatura 0.2, contexto em dois niveis, e o vazamento do Hoth registrado como licao). Seletor de modelo agora grava a escolha em localStorage e carrega sozinho quando ha cache - antes o F5 voltava ao primeiro da lista e consultava o cache do modelo errado, o que parecia cache perdido. Adicionado navigator.storage.persist contra despejo. window.confirm trocado por dialog nativo com a paleta do app.",
+  "nextStep": "Comparar Qwen2.5 0.5B contra Llama 3.2 3B na mesma pergunta; depois publicar em repositorio e GitHub Pages",
+  "blockers": [],
+  "activeTopics": []
+}

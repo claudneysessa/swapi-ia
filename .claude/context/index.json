@@ -1,0 +1,18 @@
+{
+  "ctx404Version": "0.3.0-beta.1",
+  "schemaVersion": 1,
+  "project": {
+    "name": "swapi-ia",
+    "summary": "Chat com LLM no navegador (WebLLM/Qwen2.5-0.5B) que responde sobre Star Wars com dado real da SWAPI. Roteador deterministico decide antes do modelo; ficha renderizada pelo codigo; o modelo so redige. Contraponto ao pocket-browser-ai."
+  },
+  "entrypoints": {
+    "current": ".claude/context/current.json",
+    "history": ".claude/context/history.jsonl",
+    "readme": "README.md"
+  },
+  "governance": {
+    "mode": "exclusive",
+    "authorities": []
+  },
+  "topics": []
+}

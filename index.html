@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>swapi-ia — o modelo consulta, não lembra</title>
+    <meta
+      name="description"
+      content="Um LLM rodando no navegador que responde sobre Star Wars com dado real da SWAPI, em vez de inventar de memória."
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🛸</text></svg>"
+    />
+  </head>
+  <body>
+    <!-- Marca fixa: única coisa na fonte display, e único h1 da página. -->
+    <header class="marca">
+      <h1>
+        <span class="marca-star">Star</span>
+        <span class="marca-wars">Wars</span>
+      </h1>
+      <p class="marca-sub">Qwen2.5 0.5B + SWAPI</p>
+    </header>
+
+    <div class="pagina">
+      <!-- Painel lateral: o contrato do roteador, visível. O que está aqui é
+           exatamente o que router.js aceita e recusa. Duas abas: como usar, e
+           onde a base termina. -->
+      <aside class="painel" data-ativa="usar">
+        <div class="abas" role="tablist" aria-label="Ajuda">
+          <button type="button" class="aba" role="tab" data-aba="usar" aria-selected="true">
+            Como perguntar
+          </button>
+          <button type="button" class="aba" role="tab" data-aba="limites" aria-selected="false">
+            O que ela não sabe
+          </button>
+        </div>
+
+      <section class="painel-bloco" data-aba="usar">
+        <h2>Como perguntar</h2>
+        <ul class="painel-lista">
+          <li><b>Pelo nome</b> — Luke Skywalker, Hoth, X-wing</li>
+          <li><b>Atributo</b> — "qual o clima de Hoth"</li>
+          <li><b>Vínculo</b> — "quais naves o Han pilota"</li>
+          <li><b>Dois de uma vez</b> — "Tatooine ou Hoth"</li>
+          <li><b>Listagem</b> — "quais filmes existem"</li>
+          <li>
+            <b>A carta</b> — peça <b>"a ficha do Luke"</b> e o card aparece. Sem
+            pedir, a resposta vem só em texto
+          </li>
+          <li><b>Continue</b> — "e de onde ele vem?" segue o mesmo registro</li>
+        </ul>
+      </section>
+
+      <section class="painel-bloco" data-aba="usar">
+        <h2>Experimente</h2>
+        <div class="painel-exemplos">
+          <button type="button" class="exemplo" data-pergunta="quem é o Luke, de onde ele vem e que veículo ele controla">
+            quem é o Luke, de onde vem e o que pilota
+          </button>
+          <button type="button" class="exemplo" data-pergunta="mostra a ficha do Darth Vader">
+            mostra a ficha do Darth Vader
+          </button>
+          <button type="button" class="exemplo" data-pergunta="qual o clima de Hoth">
+            qual o clima de Hoth
+          </button>
+          <button type="button" class="exemplo" data-pergunta="Tatooine ou Hoth, qual é maior">
+            Tatooine ou Hoth, qual é maior
+          </button>
+          <button type="button" class="exemplo" data-pergunta="me fala do Skywalker">
+            me fala do Skywalker
+          </button>
+          <button type="button" class="exemplo" data-pergunta="quais filmes existem">
+            quais filmes existem
+          </button>
+          <button type="button" class="exemplo" data-pergunta="quem passou por Tatooine">
+            quem passou por Tatooine
+          </button>
+        </div>
+      </section>
+
+      <section class="painel-bloco" data-aba="limites">
+        <h2>O que ela não sabe</h2>
+        <p class="painel-nota">
+          A SWAPI é um catálogo de fichas. Não guarda relação inferida — e o app
+          recusa em vez de inventar.
+        </p>
+        <ul class="painel-lista nega">
+          <li>quem <b>passou</b> por um planeta</li>
+          <li>parentesco — irmão, pai, filha</li>
+          <li>quem matou quem, batalhas</li>
+          <li>Jedi, Sith, alianças, lados</li>
+          <li>mestre e aprendiz</li>
+          <li>personalidade e enredo</li>
+        </ul>
+      </section>
+
+      <section class="painel-bloco" data-aba="usar">
+        <h2>Interação</h2>
+        <ul class="painel-lista">
+          <li>Os <b>chips</b> abrem a ficha daquele registro</li>
+          <li><b>+N</b> expande o resto da lista</li>
+          <li>Nome ambíguo? Ele pergunta qual</li>
+          <li><b>Sem ficha</b> = a API não tem o dado</li>
+        </ul>
+      </section>
+      </aside>
+
+      <main class="app">
+      <!-- Tela 1: abertura. Explica a inversão antes de baixar nada. -->
+      <section class="view welcome" id="welcome">
+        <div class="welcome-inner">
+          <p class="tagline">
+            Um modelo de 0,5 bilhão de parâmetros rodando dentro desta aba —
+            respondendo sobre Star Wars sem inventar, porque parou de tentar
+            lembrar e passou a consultar.
+          </p>
+
+          <div class="card">
+            <h2>Como funciona</h2>
+            <ul class="facts">
+              <li>
+                O modelo <strong>não é a fonte do fato</strong>. O código consulta
+                a SWAPI, monta a ficha com os valores exatos, e ele só escreve a
+                frase em volta.
+              </li>
+              <li>
+                Os <strong>260 registros</strong> da API são baixados uma vez, na
+                inicialização. Depois disso, nada mais sai para a rede.
+              </li>
+              <li>
+                Quando a API não tem o dado, ele
+                <strong>diz que não tem</strong> — e mostra o que existe no lugar.
+              </li>
+            </ul>
+
+            <p class="escolha">
+              <label for="modelo">Modelo</label>
+              <select id="modelo"></select>
+            </p>
+
+            <button type="button" id="start" disabled>Iniciar</button>
+
+            <div class="progress" id="progress" hidden>
+              <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <p class="status" id="status" role="status" aria-live="polite">
+              Verificando suporte do navegador…
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tela 2: conversa. Só existe com modelo e dados carregados. -->
+      <section class="view chat" id="chat" hidden>
+        <div class="log" id="log" aria-live="polite" aria-label="Conversa">
+          <p class="empty" id="empty">
+            Pergunte por um personagem, planeta, filme, espécie, veículo ou nave.
+          </p>
+        </div>
+
+        <form class="composer" id="composer">
+          <label class="sr-only" for="input">Sua mensagem</label>
+          <textarea
+            id="input"
+            rows="2"
+            placeholder="quem é o Luke, de onde vem e o que pilota?"
+          ></textarea>
+          <button type="submit" id="send">Enviar</button>
+        </form>
+
+        <!-- Estado do modelo: uma linha fina abaixo do botão, discreta. -->
+        <footer class="bar">
+          <span class="dot" id="dot"></span>
+          <strong id="bar-modelo">Qwen2.5 0.5B</strong>
+          <span class="bar-note">na sua GPU · dados da SWAPI</span>
+          <button type="button" id="remove" class="danger">Remover do cache</button>
+        </footer>
+      </section>
+
+      </main>
+    </div>
+
+    <!-- Confirmação com o tema do app. O window.confirm nativo não aceita
+         estilo e quebra a identidade da tela. -->
+    <dialog class="modal" id="modal">
+      <h2 class="modal-titulo" id="modal-titulo"></h2>
+      <p class="modal-texto" id="modal-texto"></p>
+      <div class="modal-acoes">
+        <button type="button" class="modal-btn" id="modal-nao">Cancelar</button>
+        <button type="button" class="modal-btn perigo" id="modal-sim">
+          Remover
+        </button>
+      </div>
+    </dialog>
+
+    <!-- Rodapé fixo: uma linha só, porque ocupa espaço da tela o tempo todo. -->
+    <footer class="foot">
+      <p>
+        <span class="foot-creditos">
+          Dados da <a href="https://swapi.info" rel="noopener">SWAPI</a> · modelo
+          servido pelo
+          <a href="https://github.com/mlc-ai/web-llm" rel="noopener">WebLLM</a> ·
+          sem consulta, para comparar:
+          <a href="https://claudneysessa.github.io/pocket-browser-ai/" rel="noopener"
+            >IA de Bolso</a
+          >
+        </span>
+        <span class="foot-marca">
+          Powered by <strong>Claudney Sarti Sessa</strong> · curso
+          <span class="foot-curso">Engenharia de Software com IA Aplicada</span>
+        </span>
+      </p>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
